@@ -27,14 +27,14 @@ const SECTIONS_GROUP_2 = [
 ];
 
 // ─── Individual stacked card component ───
-function StackCard({ Component, bg, color, index, sectionId, isLastCard }) {
+function StackCard({ Component, bg, color, index, sectionId, isLastCard, pinStack = true }) {
   const wrapRef = useRef(null);
   const cardRef = useRef(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
     const card = cardRef.current;
-    if (!wrap || !card || isLastCard) return;
+    if (!wrap || !card || isLastCard || !pinStack) return;
 
     const stPin = ScrollTrigger.create({
       trigger: wrap,
@@ -47,7 +47,7 @@ function StackCard({ Component, bg, color, index, sectionId, isLastCard }) {
     return () => {
       stPin.kill();
     }
-  }, [isLastCard]);
+  }, [isLastCard, pinStack]);
 
   return (
     <div id={sectionId} ref={wrapRef} style={{ position: "relative", zIndex: 10 + index }}>
@@ -60,7 +60,7 @@ function StackCard({ Component, bg, color, index, sectionId, isLastCard }) {
           borderRadius: "24px 24px 0 0",
           overflow: "hidden",
           transformOrigin: "top center",
-          willChange: "transform, opacity, borderRadius",
+          willChange: pinStack ? "transform, opacity, borderRadius" : "auto",
           minHeight: "100vh",
           boxShadow: index > 0 ? "0 -2px 0 rgba(255,255,255,0.06) inset" : "none",
         }}
@@ -255,6 +255,7 @@ export default function App() {
               color={color}
               index={i + SECTIONS_GROUP_1.length + 1}
               isLastCard={i === SECTIONS_GROUP_2.length - 1}
+              pinStack={id !== "projects"}
             />
           ))}
         </div>

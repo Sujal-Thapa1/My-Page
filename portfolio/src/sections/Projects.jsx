@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import useEmblaCarousel from "embla-carousel-react";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -33,159 +32,72 @@ const projects = [
   },
 ];
 
-/* ─── IMAGE card (dark photo) ─── */
-const ImageCard = ({ project }) => (
-  <div style={{
-    flex: "0 0 auto",
-    width: "clamp(260px,34vw,440px)",
-    height: "clamp(320px,44vw,560px)",
-    borderRadius: 20,
-    overflow: "hidden",
-    position: "relative",
-    background: "#1a1a1e",
-  }} className="proj-slide-card">
-    <img
-      src={project.image}
-      alt={project.title}
-      style={{
-        width: "100%", height: "100%",
-        objectFit: "cover", objectPosition: "center",
-        display: "block",
-        transition: "transform .6s ease",
-      }}
-      onMouseEnter={e => (e.currentTarget.style.transform = "scale(1.04)")}
-      onMouseLeave={e => (e.currentTarget.style.transform = "scale(1)")}
-    />
-    {/* Status badge */}
-    <div style={{
-      position: "absolute", top: 16, right: 16,
-      padding: "4px 12px",
-      borderRadius: 99,
-      fontSize: 10, fontWeight: 600, letterSpacing: "0.1em",
-      textTransform: "uppercase",
-      backdropFilter: "blur(10px)",
-      WebkitBackdropFilter: "blur(10px)",
-      color: project.status === "Completed" ? "#4ade80" : "#fbbf24",
-      background: project.status === "Completed"
-        ? "rgba(34,197,94,0.15)"
-        : "rgba(251,191,36,0.15)",
-      border: `1px solid ${project.status === "Completed" ? "rgba(74,222,128,0.3)" : "rgba(251,191,36,0.3)"}`,
-    }}>
-      {project.status}
+const ProjectCard = ({ project }) => (
+  <article className="proj-slide-card">
+    <a
+      className="proj-card-image"
+      href={project.link}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={`View ${project.title} on GitHub`}
+    >
+      <img src={project.image} alt={project.title} />
+    </a>
+    <div className="proj-card-info">
+      <div className="proj-card-heading">
+        <h3>{project.title}</h3>
+        <div className="proj-card-tags">
+          <span>{project.sector}</span>
+          <span className={`proj-status ${project.status === "Completed" ? "is-complete" : ""}`}>
+            {project.status}
+          </span>
+        </div>
+      </div>
+      <div className="proj-card-bottom">
+        <p>{project.desc}</p>
+        <a href={project.link} target="_blank" rel="noreferrer" aria-label={`View ${project.title} project`}>
+          <span>View project</span>
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 17 17 7M7 7h10v10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
+      </div>
     </div>
-  </div>
-);
-
-/* ─── TEXT card (dark taupe, like ZJ solution cards) ─── */
-const TextCard = ({ project, onNext, isLast }) => (
-  <div style={{
-    flex: "0 0 auto",
-    width: "clamp(260px,36vw,460px)",
-    height: "clamp(320px,44vw,560px)",
-    borderRadius: 20,
-    background: "#2a2828",
-    padding: "32px 36px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "space-between",
-    position: "relative",
-  }} className="proj-slide-card proj-text-card">
-    {/* Sector label */}
-    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-      <div style={{
-        width: 7, height: 7, borderRadius: "50%",
-        background: "rgba(255,255,255,0.6)",
-      }} />
-      <span style={{
-        fontSize: 12, fontWeight: 400,
-        color: "rgba(255,255,255,0.6)",
-        letterSpacing: "0.04em",
-      }}>{project.sector}</span>
-    </div>
-
-    {/* Title + description */}
-    <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", gap: 16, padding: "24px 0" }}>
-      <h3 style={{
-        fontSize: "clamp(1.2rem,2.2vw,1.75rem)",
-        fontWeight: 300,
-        color: "#ffffff",
-        letterSpacing: "-0.02em",
-        lineHeight: 1.2,
-      }}>{project.title}</h3>
-      <p style={{
-        fontSize: 13, fontWeight: 300,
-        color: "rgba(255,255,255,0.55)",
-        lineHeight: 1.7,
-      }}>{project.desc}</p>
-    </div>
-
-    {/* Footer: "Learn More" + next arrow — exactly like ZJ */}
-    <div style={{
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "space-between",
-    }}>
-      <a
-        href={project.link}
-        target="_blank"
-        rel="noreferrer"
-        style={{
-          display: "flex", alignItems: "center", gap: 8,
-          fontSize: 13, fontWeight: 400,
-          color: "rgba(255,255,255,0.6)",
-          textDecoration: "none",
-          letterSpacing: "0.02em",
-          transition: "color .2s, gap .2s",
-        }}
-        onMouseEnter={e => { e.currentTarget.style.color="#fff"; e.currentTarget.style.gap="12px"; }}
-        onMouseLeave={e => { e.currentTarget.style.color="rgba(255,255,255,0.6)"; e.currentTarget.style.gap="8px"; }}
-      >
-        <span style={{ fontSize: 11, opacity: 0.5 }}>↳</span>
-        View Project
-      </a>
-
-      {/* Next arrow — ZJ's signature square button */}
-      <button
-        onClick={onNext}
-        style={{
-          width: 40, height: 40,
-          borderRadius: 8,
-          background: "rgba(255,255,255,0.1)",
-          border: "1px solid rgba(255,255,255,0.15)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          cursor: "pointer",
-          color: "#ffffff",
-          transition: "background .2s, transform .2s",
-          flexShrink: 0,
-        }}
-        onMouseEnter={e => { e.currentTarget.style.background="rgba(255,255,255,0.2)"; e.currentTarget.style.transform="scale(1.08)"; }}
-        onMouseLeave={e => { e.currentTarget.style.background="rgba(255,255,255,0.1)"; e.currentTarget.style.transform="scale(1)"; }}
-      >
-        <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-          <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </button>
-    </div>
-  </div>
+  </article>
 );
 
 /* ─── Main Projects section ─── */
 export default function Projects() {
-  /* Embla carousel */
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: "start",
-    loop: true,
-    skipSnaps: false,
-    dragFree: true,
-  });
-
-  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
-  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
-
-  /* Reveal animations */
   const secRef    = useRef(null);
   const introRef  = useRef(null);
   const sliderRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const projectScrollTriggerRef = useRef(null);
+
+  const scrollToProject = (index) => {
+    const scrollTrigger = projectScrollTriggerRef.current;
+    if (scrollTrigger && window.innerWidth >= 1024) {
+      const projectCard = viewportRef.current?.querySelectorAll(".proj-slide-card")[index];
+      const track = trackRef.current;
+      const distance = Math.max(1, track.scrollWidth - viewportRef.current.clientWidth);
+      const cardOffset = projectCard && track
+        ? projectCard.getBoundingClientRect().left - track.getBoundingClientRect().left
+        : 0;
+      const progress = gsap.utils.clamp(0, 1, cardOffset / distance);
+      const target = scrollTrigger.start + (scrollTrigger.end - scrollTrigger.start) * progress;
+      if (window.lenis) window.lenis.scrollTo(target, { duration: 0.8 });
+      else window.scrollTo({ top: target, behavior: "smooth" });
+      return;
+    }
+
+    const viewport = viewportRef.current;
+    const targetCard = viewport?.querySelectorAll(".proj-slide-card")[index];
+    if (viewport && targetCard) {
+      const offset = targetCard.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
+      viewport.scrollTo({ left: viewport.scrollLeft + offset, behavior: "smooth" });
+    }
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -209,184 +121,323 @@ export default function Projects() {
         }
       );
     }, secRef.current);
-    return () => ctx.revert();
+
+    const mm = gsap.matchMedia();
+    mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+      const distance = () => Math.max(
+        0,
+        viewportRef.current.scrollWidth - viewportRef.current.clientWidth,
+      );
+
+      const horizontalTween = gsap.to(trackRef.current, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: secRef.current,
+          start: "top top",
+          end: () => `+=${distance()}`,
+          pin: true,
+          scrub: true,
+          invalidateOnRefresh: true,
+          anticipatePin: 1,
+          onRefresh(self) {
+            projectScrollTriggerRef.current = self;
+          },
+          onKill() {
+            projectScrollTriggerRef.current = null;
+          },
+        },
+      });
+
+      projectScrollTriggerRef.current = horizontalTween.scrollTrigger;
+      return () => {
+        projectScrollTriggerRef.current = null;
+      };
+    });
+
+    return () => {
+      mm.revert();
+      ctx.revert();
+    };
   }, []);
 
   /* Build flat slide array: [img, text, img, text, ...] */
-  const slides = projects.flatMap(p => [
-    { type: "image", project: p },
-    { type: "text",  project: p },
-  ]);
-
   return (
     <section
       ref={secRef}
+      className="project-section"
       style={{
         background: "transparent",   /* StackCard wrapper provides #0f0f11 bg */
-        padding: "120px 0 100px",
+        height: "100vh",
+        minHeight: 720,
+        padding: "52px 0 24px",
         overflow: "hidden",
         color: "#ffffff",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: "flex-start",
       }}
     >
-      {/* ─── Intro text — exactly like ZJ "Together, these capabilities..." ─── */}
-      <div
-        ref={introRef}
-        style={{
-          maxWidth: 1240, margin: "0 auto",
-          padding: "0 40px",
-          display: "grid",
-          gridTemplateColumns: "220px 1fr",
-          gap: "4rem",
-          marginBottom: 80,
-          alignItems: "start",
-        }}
-        className="proj-header-grid"
-      >
-        {/* Left col: label */}
-        <div style={{ paddingTop: 8 }}>
-          <span className="proj-reveal" style={{
-            display: "block",
-            fontSize: 11, fontWeight: 500,
-            letterSpacing: "0.14em", textTransform: "uppercase",
-            color: "rgba(255,255,255,0.35)",
-            marginBottom: 12,
-          }}>Portfolio</span>
-          <span className="proj-reveal" style={{
-            display: "block",
-            fontSize: 11, fontWeight: 400,
-            color: "rgba(255,255,255,0.2)",
-            lineHeight: 1.6,
-          }}>Selected Works<br />2023 – 2025</span>
-        </div>
-
-        {/* Right col: big descriptor (ZJ's key sentence) */}
-        <p className="proj-reveal" style={{
-          fontSize: "clamp(1.4rem,2.8vw,2.5rem)",
-          fontWeight: 300,
-          color: "rgba(255,255,255,0.85)",
-          letterSpacing: "-0.02em",
-          lineHeight: 1.45,
-          maxWidth: 720,
-        }}>
-          Together, these projects unlock solutions across key domains —
-          campus mobility, academic platforms, developer tooling, and
-          creative interfaces — built for real-world impact.
-        </p>
-      </div>
-
-      {/* ─── Horizontal card slider — ZJ Solutions style ─── */}
-      <div ref={sliderRef} style={{ opacity: 0 }}>
-        {/* Navigation arrows — above slider, right-aligned */}
-        <div style={{
-          maxWidth: 1240, margin: "0 auto",
-          padding: "0 40px",
-          display: "flex",
-          justifyContent: "flex-end",
-          gap: 10,
-          marginBottom: 24,
-        }}>
-          <button
-            onClick={scrollPrev}
-            style={{
-              width: 44, height: 44, borderRadius: 8,
-              background: "rgba(255,255,255,0.08)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              color: "#fff", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background .2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.background="rgba(255,255,255,0.16)")}
-            onMouseLeave={e => (e.currentTarget.style.background="rgba(255,255,255,0.08)")}
-          >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-              <path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-          <button
-            onClick={scrollNext}
-            style={{
-              width: 44, height: 44, borderRadius: 8,
-              background: "rgba(255,255,255,0.08)",
-              border: "1px solid rgba(255,255,255,0.12)",
-              color: "#fff", cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              transition: "background .2s",
-            }}
-            onMouseEnter={e => (e.currentTarget.style.background="rgba(255,255,255,0.16)")}
-            onMouseLeave={e => (e.currentTarget.style.background="rgba(255,255,255,0.08)")}
-          >
-            <svg width="16" height="16" fill="none" viewBox="0 0 24 24">
-              <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Embla viewport — full bleed like ZJ */}
+      <div className="proj-layout">
+        <div className="proj-showcase">
+          {/* ─── Horizontal project track, including the intro panel ─── */}
+          <div ref={sliderRef} className="proj-slider" style={{ opacity: 0 }}>
+        {/* Horizontal project track */}
         <div
-          ref={emblaRef}
+          ref={viewportRef}
           data-cursor="drag"
-          style={{ overflow: "hidden", paddingLeft: 40 }}
+          style={{ overflow: "hidden" }}
           className="proj-embla-viewport"
         >
-          <div style={{
+          <div ref={trackRef} className="proj-track" style={{
             display: "flex",
-            gap: 20,
+            gap: 40,
             userSelect: "none",
           }}>
-            {slides.map((slide, i) =>
-              slide.type === "image"
-                ? <ImageCard key={i} project={slide.project} />
-                : <TextCard  key={i} project={slide.project} onNext={scrollNext} isLast={i === slides.length - 1} />
-            )}
+            <div ref={introRef} className="proj-intro-panel">
+              <span className="proj-reveal proj-eyebrow">Portfolio</span>
+              <h2 className="proj-reveal proj-heading">Selected<br />Projects</h2>
+              <p className="proj-reveal proj-intro-copy">
+                A selection of products and platforms I’ve helped build, from
+                campus mobility and education to creative developer tools.
+              </p>
+            </div>
+            {projects.map((project) => (
+              <ProjectCard key={project.title} project={project} />
+            ))}
           </div>
         </div>
       </div>
 
       {/* ─── Slide counter ─── */}
-      <div style={{
-        maxWidth: 1240, margin: "32px auto 0",
-        padding: "0 40px",
+      <div className="proj-counter" style={{
+        margin: "16px 0 0",
+        padding: "0",
         display: "flex", alignItems: "center", gap: 16,
       }}>
         {projects.map((_, i) => (
-          <div key={i} onClick={() => emblaApi?.scrollTo(i * 2)}
+          <button key={i} type="button" onClick={() => scrollToProject(i)}
+            aria-label={`Go to project ${i + 1}`}
             style={{
-              width: 24, height: 1,
+              width: 32, height: 2,
               background: "rgba(255,255,255,0.25)",
               cursor: "pointer",
               transition: "background .2s, width .3s",
+              border: 0,
+              padding: 0,
             }}
-            onMouseEnter={e => { e.currentTarget.style.background="#fff"; e.currentTarget.style.width="40px"; }}
-            onMouseLeave={e => { e.currentTarget.style.background="rgba(255,255,255,0.25)"; e.currentTarget.style.width="24px"; }}
+            onMouseEnter={e => { e.currentTarget.style.background="#fff"; e.currentTarget.style.width="48px"; }}
+            onMouseLeave={e => { e.currentTarget.style.background="rgba(255,255,255,0.25)"; e.currentTarget.style.width="32px"; }}
           />
         ))}
       </div>
+      </div>
+      </div>
 
       <style>{`
+        .proj-layout {
+          width: 100%;
+          margin: auto;
+        }
+        .proj-intro-panel {
+          flex: 0 0 clamp(300px, 32vw, 420px);
+          height: min(580px, 66vh);
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 24px;
+          padding: 28px 8px 28px max(40px, calc((100vw - 1240px) / 2));
+        }
+        .proj-eyebrow {
+          color: rgba(255,255,255,.42);
+          font-size: 11px;
+          font-weight: 500;
+          letter-spacing: .14em;
+          text-transform: uppercase;
+        }
+        .proj-heading {
+          color: rgba(255,255,255,.94);
+          font-size: clamp(2.8rem, 4vw, 4.2rem);
+          font-weight: 300;
+          letter-spacing: -.055em;
+          line-height: 1.02;
+        }
+        .proj-intro-copy {
+          max-width: 340px;
+          color: rgba(255,255,255,.58);
+          font-size: clamp(1rem, 1.3vw, 1.2rem);
+          font-weight: 300;
+          letter-spacing: -.01em;
+          line-height: 1.75;
+        }
+        .proj-showcase {
+          min-width: 0;
+        }
+        .proj-slider {
+          width: 100%;
+          min-width: 0;
+        }
+        .proj-counter {
+          width: 100%;
+        }
+        .proj-track {
+          width: max-content;
+        }
+        .proj-slide-card {
+          flex: 0 0 clamp(600px, 62vw, 844px);
+          height: min(700px, 78vh);
+          display: flex;
+          flex-direction: column;
+          overflow: visible;
+          border: 0;
+          background: transparent;
+        }
+        .proj-card-image {
+          height: 78%;
+          min-height: 0;
+          flex: 0 0 78%;
+          position: relative;
+          display: block;
+          overflow: hidden;
+          border-radius: 14px;
+          background: #22232a;
+        }
+        .proj-card-image img {
+          width: 100%;
+          height: 100%;
+          display: block;
+          object-fit: cover;
+          transition: transform .7s cubic-bezier(.2,.7,.2,1);
+        }
+        .proj-card-image:hover img,
+        .proj-card-image:focus-visible img {
+          transform: scale(1.035);
+        }
+        .proj-card-heading {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 24px;
+          padding-top: 22px;
+        }
+        .proj-status,
+        .proj-card-tags > span:first-child {
+          padding: 7px 11px;
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 999px;
+          background: rgba(255,255,255,0.08);
+          color: rgba(255,255,255,0.72);
+          font-size: 10px;
+          font-weight: 500;
+          letter-spacing: .02em;
+        }
+        .proj-status.is-complete {
+          color: #b9eccb;
+          border-color: rgba(185,236,203,.35);
+        }
+        .proj-card-info {
+          min-height: 0;
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          padding: 0 2px;
+        }
+        .proj-card-tags {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          flex-shrink: 0;
+        }
+        .proj-card-info h3 {
+          margin: 0;
+          color: rgba(255,255,255,.94);
+          font-size: clamp(1.5rem, 2vw, 1.85rem);
+          font-weight: 300;
+          letter-spacing: -.035em;
+          line-height: 1.18;
+        }
+        .proj-card-bottom {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 24px;
+          padding-top: 12px;
+        }
+        .proj-card-bottom p {
+          max-width: 620px;
+          color: rgba(255,255,255,.55);
+          font-size: 14px;
+          font-weight: 300;
+          line-height: 1.65;
+        }
+        .proj-card-bottom a {
+          flex: 0 0 auto;
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
+          color: rgba(255,255,255,.78);
+          font-size: 12px;
+          text-decoration: none;
+          transition: color .2s ease, gap .2s ease;
+        }
+        .proj-card-bottom a:hover {
+          gap: 13px;
+          color: #fff;
+        }
         @media(max-width:900px){
-          .proj-header-grid{ grid-template-columns:1fr !important; gap:2rem !important; }
+          .proj-intro-panel { padding-left:28px; }
+        }
+        @media(min-width:1024px) and (max-height:820px){
+          .project-section{ padding-top:32px !important; padding-bottom:14px !important; }
+          .proj-slide-card{ height:min(640px,72vh); }
+          .proj-counter{ margin-top:10px !important; }
+        }
+        @media(max-width:1023px), (prefers-reduced-motion: reduce){
+          .project-section{ height:auto !important; min-height:100vh; }
+          .proj-layout {
+            width:100%;
+          }
+          .proj-track {
+            flex-direction:column;
+            width:100%;
+            padding:0 24px;
+            gap:24px !important;
+          }
+          .proj-intro-panel {
+            flex:auto;
+            width:100%;
+            height:auto;
+            padding:0;
+            gap:16px;
+          }
+          .proj-embla-viewport{
+            overflow-x:auto !important;
+            overflow-y:hidden !important;
+            padding:0 24px !important;
+            scroll-snap-type:x mandatory;
+            scrollbar-width:none;
+            -webkit-overflow-scrolling:touch;
+          }
+          .proj-embla-viewport::-webkit-scrollbar{ display:none; }
+          .proj-slide-card{ scroll-snap-align:start; }
+          .proj-counter { width:calc(100% - 48px); margin-left:24px !important; }
         }
         @media(max-width:640px){
-          /* Cards take ~82% of screen width so one fills view at a time */
+          .project-section{ padding:100px 0 48px !important; }
+          .proj-heading br { display:none; }
           .proj-slide-card {
-            width: 82vw !important;
+            flex-basis:82vw;
+            height: min(640px, 155vw);
           }
-          /* Image card: fixed proportional height */
-          .proj-slide-card:not(.proj-text-card) {
-            height: 72vw !important;
-            min-height: 220px !important;
-            max-height: 320px !important;
-          }
-          /* Text card: let height grow to fit all content */
-          .proj-text-card {
-            height: auto !important;
-            min-height: 280px !important;
-            padding: 22px 20px !important;
-          }
-          /* Start cards flush to the edge on mobile */
-          .proj-embla-viewport {
-            padding-left: 16px !important;
-          }
+          .proj-card-image { height:68%; flex-basis:68%; border-radius:10px; }
+          .proj-card-heading { align-items:flex-start; flex-direction:column; gap:12px; padding-top:16px; }
+          .proj-card-info h3 { font-size:1.35rem; }
+          .proj-card-bottom { gap:12px; }
+          .proj-card-bottom p { font-size:12px; }
+          .proj-card-bottom a span { display:inline; }
+          .proj-embla-viewport { padding-left:16px !important; }
+          .proj-counter { width:calc(100% - 32px); margin-left:16px !important; }
         }
       `}</style>
     </section>

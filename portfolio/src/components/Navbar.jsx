@@ -116,7 +116,6 @@ export default function Navbar() {
 
   const [active, setActive] = useState(getInitialActive());
   const [pastHero, setPast] = useState(false);
-  const [scrolled, setScroll] = useState(false);
   const [open, setOpen] = useState(false);
   const navRef = useRef(null);
 
@@ -132,7 +131,6 @@ export default function Navbar() {
     const handle = () => {
       const y = window.scrollY;
       const vh = window.innerHeight;
-      setScroll(y > 30);
       setPast(y > vh * .82);
 
       let cur = isOnBlog ? "blog-top" : (isOnAchievements ? "achievements-top" : "home");
@@ -143,9 +141,18 @@ export default function Navbar() {
       }
       setActive(cur);
     };
+    const lenisFrame = requestAnimationFrame(() => {
+      window.lenis?.on("scroll", handle);
+      handle();
+    });
+    handle();
     window.addEventListener("scroll", handle, { passive: true });
-    return () => window.removeEventListener("scroll", handle);
-  }, []);
+    return () => {
+      cancelAnimationFrame(lenisFrame);
+      window.removeEventListener("scroll", handle);
+      window.lenis?.off("scroll", handle);
+    };
+  }, [LINKS, isOnAchievements, isOnBlog]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
@@ -153,28 +160,22 @@ export default function Navbar() {
   }, [open]);
 
   /* ── derived style ── */
-  const dark = pastHero;   // light-mode nav bg
-  const navBg = dark
-    ? `rgba(245,245,247,${scrolled ? ".92" : ".0"})`
-    : `rgba(118,152,220,${scrolled ? ".1" : ".0"})`;
-  const blurStyle = scrolled || dark
-    ? { backdropFilter: "blur(18px)", WebkitBackdropFilter: "blur(18px)" }
-    : {};
-  const borderBot = dark && scrolled
-    ? "1px solid rgba(0,0,0,0.09)"
-    : "1px solid transparent";
-  const logoClr = dark ? "#1a1a2e" : "#fff";
-  const ctaBg = dark ? "#1a1a2e" : "rgba(255,255,255,.15)";
-  const ctaColor = dark ? "#ffffff" : "rgba(255,255,255,.95)";
-  const ctaBorder = dark ? "1px solid transparent" : "1px solid rgba(255,255,255,.6)";
+  const lightSection = isOnBlog || isOnAchievements
+    ? pastHero
+    : ["about", "skills", "education", "contact"].includes(active);
+  const navBg = "transparent";
+  const borderBot = "1px solid transparent";
+  const logoClr = lightSection ? "#1a1a2e" : "#fff";
+  const ctaBg = lightSection ? "#1a1a2e" : "rgba(255,255,255,.12)";
+  const ctaColor = "#ffffff";
+  const ctaBorder = lightSection ? "1px solid transparent" : "1px solid rgba(255,255,255,.6)";
 
   return (
     <>
       <nav ref={navRef} style={{
         position: "fixed", top: 0, left: 0, right: 0, zIndex: 50,
         background: navBg, borderBottom: borderBot,
-        ...blurStyle,
-        transition: "background .5s, border-color .5s",
+        transition: "color .5s, border-color .5s",
       }}>
         <div style={{
           maxWidth: 1280, margin: "0 auto",
@@ -206,7 +207,7 @@ export default function Navbar() {
           }} className="zj-desk-links">
             {LINKS.map(l => (
               <ZJLink key={l.id} text={l.title} href={l.href}
-                active={active === l.id} dark={dark} navigate={navigate} />
+                active={active === l.id} dark={lightSection} navigate={navigate} />
             ))}
           </div>
 
