@@ -6,11 +6,27 @@ gsap.registerPlugin(ScrollTrigger);
 
 const experiences = [
   {
-    period: "2026 - Present",
-    role: "Application Developer Intern",
-    company: "EMEYC PVT. Ltd",
-    desc: "Working as an Application Developer Intern at Emeyc Pvt. Ltd., I contribute to building and optimizing web applications, integrating APIs, and developing automation workflows. I focus on creating scalable solutions, improving system efficiency, and gaining hands-on experience in modern development tools and technologies.",
-  }
+    period: "Feb 2026 - Present",
+    role: "Application Developer Trainee",
+    company: "EMEYC PRIVATE LIMITED",
+    responsibilities: [
+      "Developed and contributed to web and mobile applications, focusing on backend functionality, API integration, and application reliability.",
+      "Developed and integrated REST APIs with databases and cloud services for application development and deployment.",
+      "Worked with database systems and cloud services to support application functionality and deployment workflows.",
+      "Containerized applications using Docker and supported deployment across development and production environments.",
+      "Collaborated across development and deployment workflows to improve application reliability and maintainability.",
+    ],
+  },
+  {
+    period: "Jan 2026 - Jun 2026",
+    role: "CCDP Intern",
+    company: "MEDHAVI SKILLS UNIVERSITY",
+    responsibilities: [
+      "Assisted in career development and planning activities for students.",
+      "Coordinated and supported workshops, events, and professional development programs.",
+      "Helped students with career guidance, communication, and workplace readiness activities.",
+    ],
+  },
 ];
 
 export default function Experience() {
@@ -112,17 +128,23 @@ export default function Experience() {
                     {exp.company}
                   </h4>
                 </div>
-                <p
+                <ul
                   style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "12px",
                     fontSize: "1.1rem",
                     lineHeight: 1.6,
                     color: "rgba(255,255,255,0.6)",
                     maxWidth: "600px",
                     margin: 0,
+                    paddingLeft: "20px",
                   }}
                 >
-                  {exp.desc}
-                </p>
+                  {exp.responsibilities.map((responsibility) => (
+                    <li key={responsibility}>{responsibility}</li>
+                  ))}
+                </ul>
               </div>
             </div>
           ))}

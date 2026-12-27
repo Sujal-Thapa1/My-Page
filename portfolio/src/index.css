@@ -1,43 +1,54 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,200;0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,300&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,200;0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,300&display=swap");
 @import "tailwindcss";
 
 /* ─── Google Fonts: Inter ─── */
 
-
 /* ─── Design Tokens ─── */
 :root {
-  --zj-bg:       #F5F5F7;
-  --zj-white:    #FFFFFF;
-  --zj-ink:      #1a1a2e;
-  --zj-muted:    #6b6e8a;
-  --zj-border:   rgba(0,0,0,0.09);
-  --zj-blue:     #7698DC;
-  --zj-dark:     #0f0f11;
-  --font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --zj-bg: #f5f5f7;
+  --zj-white: #ffffff;
+  --zj-ink: #1a1a2e;
+  --zj-muted: #6b6e8a;
+  --zj-border: rgba(0, 0, 0, 0.09);
+  --zj-blue: #7698dc;
+  --zj-dark: #0f0f11;
+  --font: "Inter", "Helvetica Neue", Arial, sans-serif;
 }
 
 /* ─── Base ─── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 html {
   font-family: var(--font);
   overflow-x: hidden;
-  background: #F8E8D5;  /* ZJ gradient bottom visible on page load */
+  background: #f8e8d5; /* ZJ gradient bottom visible on page load */
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   font-family: var(--font);
-  background: #F5F5F7;
+  background: #f5f5f7;
   color: var(--zj-ink);
   overflow-x: hidden;
 }
 
 /* ─── Lenis ─── */
-html.lenis { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: hidden; }
+html.lenis {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
 
 /* ─── Section Stacking: ZJ card-over-card effect ─────────────────────
    IMPORTANT: The outer wrapper (StackSection's outer div) must have
@@ -64,39 +75,51 @@ html.lenis { height: auto; }
   min-height: 100vh;
   /* Top-edge highlight — the thin white line visible as card slides up */
   box-shadow:
-    0 -1px 0 rgba(255,255,255,0.18) inset,
-    0 -2px 32px rgba(0,0,0,0.12);
+    0 -1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 -2px 32px rgba(0, 0, 0, 0.12);
 }
 
 /* ─── Custom cursor ─── */
-*, *::before, *::after { cursor: none !important; }
+*,
+*::before,
+*::after {
+  cursor: none !important;
+}
 
 #cur-dot {
   position: fixed;
-  width: 5px; height: 5px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #ffffff;
   mix-blend-mode: difference;
   pointer-events: none;
   z-index: 9999;
-  transform: translate(-50%,-50%);
-  transition: transform .1s, background .2s, opacity .2s;
+  transform: translate(-50%, -50%);
+  transition:
+    transform 0.1s,
+    background 0.2s,
+    opacity 0.2s;
 }
 #cur-ring {
   position: fixed;
-  width: 32px; height: 32px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1.5px solid rgba(255, 255, 255, 0.8);
   mix-blend-mode: difference;
   pointer-events: none;
   z-index: 9998;
-  transform: translate(-50%,-50%);
-  transition: width .3s cubic-bezier(.34,1.56,.64,1),
-              height .3s cubic-bezier(.34,1.56,.64,1),
-              border-color .3s, background .3s;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    height 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    border-color 0.3s,
+    background 0.3s;
 }
 #cur-ring.big {
-  width: 52px; height: 52px;
+  width: 52px;
+  height: 52px;
   border-color: rgba(255, 255, 255, 1);
   background: rgba(255, 255, 255, 0.2);
 }
@@ -104,46 +127,129 @@ html.lenis { height: auto; }
 /* Obsolete dark section override removed. Cursor natively inverts color now! */
 
 /* ─── Scrollbar ─── */
-::-webkit-scrollbar { width: 2px; }
-::-webkit-scrollbar-track { background: #F5F5F7; }
-::-webkit-scrollbar-thumb { background: rgba(26,26,46,0.15); border-radius: 99px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(26,26,46,0.35); }
+::-webkit-scrollbar {
+  width: 2px;
+}
+::-webkit-scrollbar-track {
+  background: #f5f5f7;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(26, 26, 46, 0.15);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(26, 26, 46, 0.35);
+}
 
 /* ─── Selection ─── */
-::selection { background: rgba(118,152,220,0.22); color: var(--zj-ink); }
+::selection {
+  background: rgba(118, 152, 220, 0.22);
+  color: var(--zj-ink);
+}
+
+/* ─── Hero social link labels ─── */
+.hero-social-link {
+  position: relative;
+}
+
+.hero-social-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 9px);
+  transform: translate(-50%, 6px);
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: rgba(25, 35, 80, 0.88);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(30, 40, 100, 0.1);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+}
+
+.hero-social-link:hover .hero-social-label,
+.hero-social-link:focus-visible .hero-social-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
 
 /* ─── Embla carousel ─── */
-.embla { overflow: hidden; }
+.embla {
+  overflow: hidden;
+}
 .embla__container {
   display: flex;
   gap: 20px;
   user-select: none;
 }
-.embla__slide { flex: 0 0 auto; }
+.embla__slide {
+  flex: 0 0 auto;
+}
 
 /* ─── Mobile Responsiveness ─── */
 @media (max-width: 768px) {
   /* Hide Desktop links, show Hamburger */
-  .zj-desk-links { display: none !important; }
-  .zj-ham { display: block !important; }
-  
+  .zj-desk-links {
+    display: none !important;
+  }
+  .zj-ham {
+    display: block !important;
+  }
+
   /* Reset container padding unconditionally */
-  section, footer { padding: 80px 0 !important; }
-  section > div, footer > div { padding: 0 24px !important; }
-  #experience > div > div > div { padding: 60px 24px !important; }
-  
+  section,
+  footer {
+    padding: 80px 0 !important;
+  }
+  section > div,
+  footer > div {
+    padding: 0 24px !important;
+  }
+  #experience > div > div > div {
+    padding: 60px 24px !important;
+  }
+
   /* Hard reset on intro/header grids with excessive side padding */
-  .proj-header-grid { padding: 0 24px !important; margin-bottom: 40px !important; gap: 2rem !important; }
-  .embla { padding: 0 24px !important; }
+  .proj-header-grid {
+    padding: 0 24px !important;
+    margin-bottom: 40px !important;
+    gap: 2rem !important;
+  }
+  .embla {
+    padding: 0 24px !important;
+  }
 
   /* Typography scale */
-  h1 { font-size: clamp(3rem, 15vw, 4.5rem) !important; letter-spacing: -0.05em !important; }
-  h2:not(.zj-footer-title) { font-size: clamp(2rem, 11vw, 3.5rem) !important; }
-  h3 { font-size: 22px !important; }
-  p { font-size: 14px !important; line-height: 1.6 !important; }
+  h1 {
+    font-size: clamp(3rem, 15vw, 4.5rem) !important;
+    letter-spacing: -0.05em !important;
+  }
+  h2:not(.zj-footer-title) {
+    font-size: clamp(2rem, 11vw, 3.5rem) !important;
+  }
+  h3 {
+    font-size: 22px !important;
+  }
+  p {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+  }
 
   /* Fix GSAP large transform origins that overflow on mobile */
-  html, body { overflow-x: hidden; width: 100vw; }
+  html,
+  body {
+    overflow-x: hidden;
+    width: 100vw;
+  }
 
   /* Re-stack Grids */
   div[style*="gridTemplateColumns: 220px 1fr"],
@@ -153,7 +259,7 @@ html.lenis { height: auto; }
     grid-template-columns: 1fr !important;
     gap: 2rem !important;
   }
-  
+
   /* Exact inline styles matching */
   div[style*="grid-template-columns: 220px 1fr"],
   div[style*="grid-template-columns: 200px 1fr"],
@@ -162,17 +268,37 @@ html.lenis { height: auto; }
     grid-template-columns: 1fr !important;
     gap: 2rem !important;
   }
-  
+
   /* Footer Grid & Huge Text */
   .footer-grid {
     grid-template-columns: 1fr !important;
     gap: 24px !important;
     padding-bottom: 32px !important;
   }
-  
+
   /* Hero intro text */
   /* Hero intro gap fix */
-  .hero-l1 { top: 22% !important; }
-  .hero-l2 { top: 38% !important; }
-  .hero-l3 { top: 48% !important; }
+  .hero-l1 {
+    top: 22% !important;
+  }
+  .hero-l2 {
+    top: 38% !important;
+  }
+  .hero-l3 {
+    top: 48% !important;
+  }
+
+  /* Keep the hero social rail compact and clear of the scroll indicator. */
+  .hero-socials {
+    top: auto !important;
+    right: 18px !important;
+    bottom: auto !important;
+    top: 150px !important;
+    transform: none !important;
+  }
+
+  .hero-socials a {
+    width: 38px !important;
+    height: 38px !important;
+  }
 }
